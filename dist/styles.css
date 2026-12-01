@@ -18,6 +18,12 @@
   --radius-sm: 14px;
   --shadow: 0 28px 90px rgba(0, 0, 0, 0.46);
 }
+.access-pending .app-shell, .access-pending .mobile-nav { display: none !important; }
+.access-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.access-card { width: min(460px, 100%); padding: 36px; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
+.access-card h1 { margin: 12px 0; font-size: 2rem; }
+.access-card p { color: var(--muted); }
+.access-message { color: var(--red) !important; min-height: 1.5em; margin: 0; }
 
 :root[data-theme="light"] {
   color-scheme: light;

@@ -356,8 +356,6 @@ const navByRole = {
   mentor: [
     { id: "admin", label: "Обзор", icon: "⌂" },
     { id: "students", label: "Ученики", icon: "●" },
-    { id: "review", label: "Проверка", icon: "✓" },
-    { id: "program", label: "Программа", icon: "▦" },
     { id: "profile", label: "Профиль", icon: "○" }
   ]
 };
@@ -426,6 +424,10 @@ function loadState() {
 }
 
 let state = loadState();
+state.role = window.focusUser.role;
+if (state.role === 'mentor' && !['admin','students','review','program','profile'].includes(state.route)) state.route = 'admin';
+if (state.role === 'student' && ['admin','students','review','program'].includes(state.route)) state.route = 'home';
+let serverStudents = [];
 // Apply the new light palette once, while preserving subsequent theme choices.
 if (state.paletteVersion !== 14) {
   state.theme = "light";
@@ -474,7 +476,7 @@ function completionPercent() {
 
 function getPersonalContext() {
   const audit = state.audit;
-  const name = audit?.name?.trim() || "Участник";
+  const name = window.focusUser?.name || audit?.name?.trim() || "Участник";
   const sphere = audit?.sphere?.trim() || "твоём проекте";
   const goal = audit?.goal?.trim() || "создать узнаваемый и системный контент";
   return {
@@ -509,6 +511,7 @@ function showToast(message) {
 }
 
 function setRoute(route, extras = {}) {
+  if (state.role !== 'mentor' && ['admin','students','review','program'].includes(route)) return;
   if (route === "lesson" && state.route !== "lesson") state.lessonFocus = true;
   state.route = route;
   Object.assign(state, extras);
@@ -519,6 +522,7 @@ function setRoute(route, extras = {}) {
 }
 
 function setRole(role) {
+  if (role !== window.focusUser.role) return;
   state.role = role;
   state.route = role === "mentor" ? "admin" : "home";
   saveState();
@@ -548,7 +552,7 @@ function renderNavigation() {
 
   const isMentor = state.role === "mentor";
   document.getElementById("profile-name").textContent = isMentor ? "Абубакар" : personal.firstName;
-  document.getElementById("profile-role").textContent = isMentor ? "Наставник" : "Групповое обучение";
+  document.getElementById("profile-role").textContent = isMentor ? "Наставник" : (window.focusUser.format === 'Личное' ? 'Личное наставничество' : 'Групповое наставничество');
   document.getElementById("compact-name").textContent = isMentor ? "Абубакар" : personal.firstName;
   document.querySelectorAll(".avatar").forEach((avatar) => { avatar.textContent = isMentor ? "А" : personal.initial; });
 }
@@ -960,6 +964,7 @@ function renderProfile() {
 }
 
 function renderAdmin() {
+  return `<section class="section-heading" style="margin-top:0"><div><span class="eyebrow">Панель наставника</span><h2>Ученики FOCUS</h2></div><button class="button button-primary" type="button" data-open-student-modal>Добавить ученика</button></section><section class="panel panel-inner"><h3>Приглашения</h3>${serverStudents.length ? `<div class="lesson-list">${serverStudents.map(s => `<div class="lesson-row"><span class="avatar">${escapeHTML(s.name.charAt(0))}</span><div><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.format)}</small></div><span class="tag">${s.activated ? 'Активировано' : 'Ожидает активации'}</span></div>`).join('')}</div>` : '<p>Здесь появятся приглашённые ученики.</p>'}</section>`;
   const reviewCount = state.reviewItems.filter((item) => item.status === "review").length;
   const average = state.students.length ? Math.round(state.students.reduce((sum, student) => sum + student.progress, 0) / state.students.length) : 0;
   return `
@@ -993,6 +998,7 @@ function renderAdmin() {
 }
 
 function renderStudents() {
+  return renderAdmin();
   return `
     <section class="section-heading" style="margin-top:0">
       <div><span class="eyebrow">Поток 01</span><h2>Ученики</h2></div>
@@ -1056,6 +1062,7 @@ function closeModal() {
 }
 
 function openStudentModal() {
+  return openModal(`<h2 id="modal-title">Пригласить ученика</h2><form id="invite-student-form" class="form-grid"><div class="field full"><label for="student-name">Имя ученика</label><input id="student-name" name="name" minlength="2" maxlength="80" required></div><div class="field full"><label for="student-format">Формат</label><select id="student-format" name="format"><option>Групповое</option><option>Личное</option></select></div><div class="field full"><button class="button button-primary" type="submit">Создать ссылку</button></div><p class="field full" id="invite-error" role="alert"></p></form>`);
   openModal(`
     <h2 id="modal-title">Добавить ученика</h2>
     <form id="add-student-form" class="form-grid">
@@ -1160,10 +1167,17 @@ document.addEventListener("click", (event) => {
   }
 });
 
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.target;
   const data = new FormData(form);
+
+  if (form.id === 'invite-student-form') {
+    const button = form.querySelector('button'); button.disabled = true;
+    try { const response = await fetch('/api/access?action=invite', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:data.get('name'),format:data.get('format')}) }); const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Ошибка'); openModal(`<h2 id="modal-title">Ссылка для ученика</h2><p>Действует 7 дней и активируется один раз на одном браузере.</p><div class="field"><label for="invite-link">Ссылка</label><input id="invite-link" readonly></div><div class="button-row" style="margin-top:16px"><button class="button button-primary" type="button" id="copy-invite">Скопировать ссылку</button></div><p>Отправь её лично ученику.</p>`); document.getElementById('invite-link').value = result.url; document.getElementById('copy-invite').addEventListener('click', async () => { try { await navigator.clipboard.writeText(result.url); showToast('Ссылка скопирована'); } catch { document.getElementById('invite-link').select(); showToast('Выдели и скопируй ссылку'); } }); refreshStudents(); }
+    catch (error) { form.querySelector('#invite-error').textContent = error.message; button.disabled = false; }
+    return;
+  }
 
   if (form.id === "assignment-form") {
     const file = data.get("file");
@@ -1233,4 +1247,9 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+async function refreshStudents() {
+  if (window.focusUser.role !== 'mentor') return;
+  try { const response = await fetch('/api/access?action=students', { credentials:'same-origin' }); if (response.ok) { serverStudents = (await response.json()).students; if (['admin','students'].includes(state.route)) render(); } } catch { showToast('Не удалось загрузить список учеников'); }
+}
 render();
+refreshStudents();
