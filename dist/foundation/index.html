@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080706" />
+    <meta
+      name="description"
+      content="FOCUS. Интерактивный урок «Фундамент контента»."
+    />
+    <title>FOCUS — Фундамент контента</title>
+    <link rel="stylesheet" href="./styles.css?v=1" />
+  </head>
+  <body>
+    <main class="lesson" id="lesson">
+      <div class="lesson-progress" aria-hidden="true">
+        <span id="progress-bar"></span>
+      </div>
+
+      <header class="lesson-header">
+        <a class="lesson-brand" href="../" aria-label="FOCUS, вернуться на платформу">FOCUS</a>
+        <span class="lesson-section" id="lesson-section">Модуль 1</span>
+        <button class="fullscreen-button" id="fullscreen-button" type="button">На весь экран</button>
+      </header>
+
+      <section class="stage" id="stage" aria-live="polite" aria-label="Слайды урока"></section>
+
+      <button class="tap-zone tap-zone-previous" id="tap-previous" type="button" aria-label="Предыдущий слайд"></button>
+      <button class="tap-zone tap-zone-next" id="tap-next" type="button" aria-label="Следующий слайд"></button>
+
+      <footer class="lesson-footer">
+        <button class="navigation-button" id="previous-button" type="button">Назад</button>
+        <span class="slide-counter"><strong id="current-number">01</strong><span>/</span><span id="total-number">15</span></span>
+        <button class="navigation-button navigation-button-next" id="next-button" type="button">Дальше</button>
+      </footer>
+
+      <div class="gesture-hint" id="gesture-hint" role="status">Нажмите справа, чтобы перейти дальше
+      </div>
+    </main>
+
+    <noscript>Для просмотра урока нужно включить JavaScript.</noscript>
+    <script src="./app.js?v=1" defer></script>
+  </body>
+</html>
