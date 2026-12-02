@@ -1,6 +1,7 @@
 import { get, put, del, list } from '@vercel/blob';
 import { randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypto';
 
+const allowedStudentEmails = new Set(['abdaev.pvp@gmail.com']);
 const random = () => randomBytes(32).toString('base64url');
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const invitePath = (token) => `${namespace}invites/${hash(token)}.json`;
@@ -23,7 +24,7 @@ async function session(req) {
   const token = cookie(req);
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const record = await read(sessionPath(token));
-  return record && record.data.expires > now() ? record.data : null;
+  return record && record.data.expires > now() && (record.data.role !== 'student' || allowedStudentEmails.has(String(record.data.email || '').trim().toLowerCase())) ? record.data : null;
 }
 function passwordMatches(input) {
   const parts = (process.env.FOCUS_ADMIN_PASSWORD_HASH || '').split(':');
@@ -67,16 +68,13 @@ export default async function handler(req, res) {
       const token = random(); await create(invitePath(token), { name, format, used: false, created: now(), expires: now() + 7 * 86400000 });
       return send(res, 200, { url: `${origin}/#invite=${token}` });
     }
-    if (action === 'redeem') {
-      const token = String(body.token || ''); if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return send(res, 400, { error: 'Неверная ссылка' });
+    if (action === 'student-login') {
       const email = String(body.email || '').trim().toLowerCase();
-      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Укажи корректную почту' });
-      const path = invitePath(token), invite = await read(path);
-      if (!invite || invite.data.used || invite.data.expires < now()) return send(res, 410, { error: 'Ссылка уже использована или срок её действия истёк' });
-      const sessionToken = random(), pathToSession = sessionPath(sessionToken);
-      await create(pathToSession, { role: 'student', name: invite.data.name === 'Ученик' ? email : invite.data.name, email, format: invite.data.format, expires: now() + 365 * 86400000 });
-      try { await replace(path, { ...invite.data, email, used: true, activated: now() }, invite.etag); } catch { await del(pathToSession).catch(() => {}); return send(res, 410, { error: 'Ссылка уже использована' }); }
-      setSession(res, sessionToken); return send(res, 200, { ok: true });
+      if (!allowedStudentEmails.has(email)) return send(res, 403, { error: 'Доступ для этой почты не открыт. Обратись к наставнику.' });
+      const token = random();
+      await create(sessionPath(token), { role: 'student', name: email, email, format: 'Групповое', expires: now() + 365 * 86400000 });
+      setSession(res, token);
+      return send(res, 200, { ok: true });
     }
     if (action === 'logout') { const token = cookie(req); if (/^[A-Za-z0-9_-]{43}$/.test(token)) await del(sessionPath(token)).catch(() => {}); res.setHeader('Set-Cookie', '__Host-focus=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0'); return send(res, 200, { ok: true }); }
     return send(res, 404, { error: 'Не найдено' });
