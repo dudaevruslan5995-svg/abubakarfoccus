@@ -976,6 +976,12 @@ function openStudentModal() {
 }
 
 document.addEventListener("click", async (event) => {
+  if (document.body.classList.contains("menu-open") &&
+      !document.getElementById("sidebar").contains(event.target) &&
+      !document.getElementById("mobile-menu").contains(event.target)) {
+    document.body.classList.remove("menu-open");
+    return;
+  }
   const revoke = event.target.closest("[data-revoke-student]");
   if (revoke && window.focusUser.role === 'mentor') {
     const email = revoke.dataset.revokeStudent;
