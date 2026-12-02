@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && action === 'students') {
       const user = await session(req); if (!user || user.role !== 'mentor') return send(res, 403, { error: 'Нет доступа' });
       let cursor; const students = [];
-      do { const page = await list({ prefix: `${namespace}invites/`, cursor, limit: 100 }); for (const blob of page.blobs) { const item = await read(blob.pathname); if (item) students.push({ name: item.data.name, format: item.data.format, activated: item.data.used, expires: item.data.expires }); } cursor = page.hasMore ? page.cursor : undefined; } while (cursor && students.length < 500);
+      do { const page = await list({ prefix: `${namespace}invites/`, cursor, limit: 100 }); for (const blob of page.blobs) { const item = await read(blob.pathname); if (item) students.push({ name: item.data.name, email: item.data.email || '', format: item.data.format, activated: item.data.used, expires: item.data.expires }); } cursor = page.hasMore ? page.cursor : undefined; } while (cursor && students.length < 500);
       return send(res, 200, { students });
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'Метод не поддерживается' });
@@ -69,11 +69,13 @@ export default async function handler(req, res) {
     }
     if (action === 'redeem') {
       const token = String(body.token || ''); if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return send(res, 400, { error: 'Неверная ссылка' });
+      const email = String(body.email || '').trim().toLowerCase();
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Укажи корректную почту' });
       const path = invitePath(token), invite = await read(path);
       if (!invite || invite.data.used || invite.data.expires < now()) return send(res, 410, { error: 'Ссылка уже использована или срок её действия истёк' });
       const sessionToken = random(), pathToSession = sessionPath(sessionToken);
-      await create(pathToSession, { role: 'student', name: invite.data.name, format: invite.data.format, expires: now() + 365 * 86400000 });
-      try { await replace(path, { ...invite.data, used: true, activated: now() }, invite.etag); } catch { await del(pathToSession).catch(() => {}); return send(res, 410, { error: 'Ссылка уже использована' }); }
+      await create(pathToSession, { role: 'student', name: invite.data.name === 'Ученик' ? email : invite.data.name, email, format: invite.data.format, expires: now() + 365 * 86400000 });
+      try { await replace(path, { ...invite.data, email, used: true, activated: now() }, invite.etag); } catch { await del(pathToSession).catch(() => {}); return send(res, 410, { error: 'Ссылка уже использована' }); }
       setSession(res, sessionToken); return send(res, 200, { ok: true });
     }
     if (action === 'logout') { const token = cookie(req); if (/^[A-Za-z0-9_-]{43}$/.test(token)) await del(sessionPath(token)).catch(() => {}); res.setHeader('Set-Cookie', '__Host-focus=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0'); return send(res, 200, { ok: true }); }
