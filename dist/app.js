@@ -367,6 +367,7 @@ const pageMeta = {
   lesson: ["Обучение", "Урок"],
   homework: ["Мои работы", "Практика"],
   audit: ["FOCUS AUDIT", "Аудит идей"],
+  progress: ["FOCUS", "Прогресс"],
   library: ["Материалы", "Библиотека"],
   profile: ["Настройки", "Профиль"],
   admin: ["Панель наставника", "Обзор потока"],
@@ -573,7 +574,13 @@ function renderNavigation() {
   }).join("");
 
   mainNav.innerHTML = markup;
-  mobileNav.innerHTML = markup;
+  const mobileItems = state.role === "student"
+    ? [{ id: "home", label: "Маршрут", icon: "⌂" }, { id: "audit", label: "Аудит идей", icon: "◎" }, { id: "progress", label: "Прогресс", icon: "◔" }]
+    : items;
+  mobileNav.innerHTML = mobileItems.map(item => {
+    const active = item.id === state.route || (item.id === "home" && ["learning", "module", "lesson"].includes(state.route));
+    return `<button class="nav-item ${active ? "is-active" : ""}" type="button" data-route="${item.id}"><i class="nav-icon" aria-hidden="true">${item.icon}</i><span>${item.label}</span></button>`;
+  }).join("");
 
   document.querySelectorAll("[data-role]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.role === state.role);
@@ -601,6 +608,7 @@ function render() {
     lesson: renderLesson,
     homework: renderHomework,
     audit: renderAudit,
+    progress: renderProgress,
     library: renderLibrary,
     profile: renderProfile,
     admin: renderAdmin,
@@ -625,6 +633,19 @@ function getContinueLesson() {
 
 function getModuleStartLesson(module) {
   return module.lessons.find((lesson) => !state.completedLessons.includes(lesson.id)) || module.lessons[0];
+}
+
+function renderProgress() {
+  const count = allLessons.filter(lesson => state.completedLessons.includes(lesson.id)).length;
+  return `<section class="section" style="margin-top:0"><div class="section-heading"><div><span class="eyebrow">Обучение</span><h2>Твой прогресс</h2></div></div>
+    <div class="panel panel-inner"><h3>${completionPercent()}%</h3><p>Просмотрено ${count} из ${allLessons.length} уроков</p><div class="progress-track"><span style="width:${completionPercent()}%"></span></div></div>
+    <div class="panel panel-inner" style="margin-top:16px"><div class="lesson-list">${modules.map(module => {
+      const completed = module.lessons.filter(lesson => state.completedLessons.includes(lesson.id)).length;
+      return `<div class="lesson-row"><div><strong>${escapeHTML(module.title)}</strong></div><span class="lesson-meta">${completed} из ${module.lessons.length}</span></div>`;
+    }).join("")}</div></div>
+    <p style="color:var(--muted);margin-top:16px">Отметки сохраняются в этом браузере.</p>
+    <button class="button button-primary" type="button" data-route="home">К модулям</button>
+    </section>`;
 }
 
 function renderStudentHome() {

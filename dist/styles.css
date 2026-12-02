@@ -2798,3 +2798,5 @@ a {
   .mobile-nav { bottom: max(10px, env(safe-area-inset-bottom)); }
   .mobile-nav .nav-item { font-size: 0.62rem; line-height: 1.15; }
 }
+
+@media (max-width: 920px) { .mobile-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
