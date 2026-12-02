@@ -575,7 +575,7 @@ function renderNavigation() {
 
   mainNav.innerHTML = markup;
   const mobileItems = state.role === "student"
-    ? [{ id: "home", label: "Маршрут", icon: "⌂" }, { id: "audit", label: "Аудит идей", icon: "◎" }, { id: "progress", label: "Прогресс", icon: "◔" }]
+    ? [{ id: "home", label: "Маршрут", icon: "⌂" }, { id: "progress", label: "Прогресс", icon: "◔" }, { id: "audit", label: "Аудит идей", icon: "◎" }]
     : items;
   mobileNav.innerHTML = mobileItems.map(item => {
     const active = item.id === state.route || (item.id === "home" && ["learning", "module", "lesson"].includes(state.route));
@@ -637,11 +637,19 @@ function getModuleStartLesson(module) {
 
 function renderProgress() {
   const count = allLessons.filter(lesson => state.completedLessons.includes(lesson.id)).length;
+  const percent = completionPercent();
+  const icons = {
+    "module-1": '<path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.1 1 1.8h5c0-.7.3-1.3 1-1.8A6 6 0 0 0 12 3Z"/><path d="M9.5 19h5M10 16.7h4"/>',
+    "module-2": '<rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3.3"/><path d="M8 6l1-2h6l1 2"/>',
+    "module-3": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 9h5M16 9h5M3 15h5M16 15h5"/>',
+    "module-4": '<path d="M4 19h16M6 16v-4M11 16V9M16 16V5M5 8l5-3 4 2 5-4"/>',
+    "module-bonus": '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 6h4M11 18h2"/>'
+  };
   return `<section class="section" style="margin-top:0"><div class="section-heading"><div><span class="eyebrow">Обучение</span><h2>Твой прогресс</h2></div></div>
-    <div class="panel panel-inner"><h3>${completionPercent()}%</h3><p>Просмотрено ${count} из ${allLessons.length} уроков</p><div class="progress-track"><span style="width:${completionPercent()}%"></span></div></div>
-    <div class="panel panel-inner" style="margin-top:16px"><div class="lesson-list">${modules.map(module => {
+    <div class="panel panel-inner progress-overview"><div class="progress-ring" style="--progress:${percent}%" role="img" aria-label="Пройдено ${percent}% уроков"><div class="progress-ring-inner"><strong>${percent}%</strong><span>пройдено</span></div></div><div class="progress-overview-copy"><h3>Продолжай в своём темпе</h3><p>Просмотрено ${count} из ${allLessons.length} уроков</p></div></div>
+    <div class="panel panel-inner" style="margin-top:16px"><div class="progress-modules">${modules.map(module => {
       const completed = module.lessons.filter(lesson => state.completedLessons.includes(lesson.id)).length;
-      return `<div class="lesson-row"><div><strong>${escapeHTML(module.title)}</strong></div><span class="lesson-meta">${completed} из ${module.lessons.length}</span></div>`;
+      return `<div class="progress-module"><span class="progress-module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[module.id] || icons["module-bonus"]}</svg></span><strong>${escapeHTML(module.title)}</strong><span class="progress-module-count">${completed} из ${module.lessons.length}</span></div>`;
     }).join("")}</div></div>
     <p style="color:var(--muted);margin-top:16px">Отметки сохраняются в этом браузере.</p>
     <button class="button button-primary" type="button" data-route="home">К модулям</button>
