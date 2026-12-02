@@ -1,7 +1,7 @@
 import { get, put, del, list } from '@vercel/blob';
 import { randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypto';
 
-const allowedStudentEmails = new Set(['abdaev.pvp@gmail.com']);
+const allowedStudentEmails = new Set(['abdaev.pvp@gmail.com', 'rajipov911@mail.ru']);
 const random = () => randomBytes(32).toString('base64url');
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const invitePath = (token) => `${namespace}invites/${hash(token)}.json`;
