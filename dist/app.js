@@ -598,74 +598,12 @@ function getModuleStartLesson(module) {
 }
 
 function renderStudentHome() {
-  const progress = completionPercent();
-  const nextLesson = getContinueLesson();
-  const currentModule = getCurrentModule();
-  const personal = getPersonalContext();
   return `
-    <section class="focus-hero">
-      <div class="focus-hero-copy">
-        <span class="eyebrow">Личный маршрут · ${currentModule.week}</span>
-        <h2>${escapeHTML(personal.firstName)}, сейчас твой фокус — <em>${currentModule.title.toLowerCase()}</em></h2>
-        <p>Каждый материал сразу применяется в сфере «${escapeHTML(personal.sphere)}». В конце недели у тебя будет не конспект, а ${moduleOutcomes[currentModule.id].toLowerCase()}.</p>
-        <div class="focus-context">
-          <div><span>Твоя сфера</span><strong>${escapeHTML(personal.sphere)}</strong></div>
-          <div><span>Главная цель</span><strong>${escapeHTML(personal.goal)}</strong></div>
-        </div>
-        <div class="hero-actions">
-          <button class="button button-primary" type="button" data-lesson="${nextLesson.id}">Продолжить маршрут</button>
-          <button class="button button-secondary" type="button" data-route="audit">${personal.isConfigured ? "Уточнить мой фокус" : "Настроить под себя"}</button>
-        </div>
-      </div>
-      <aside class="focus-hero-visual">
-        <img src="${currentModule.image}" alt="" style="object-position:${currentModule.imagePosition}" />
-        <div class="focus-hero-visual-shade"></div>
-        <div class="focus-hero-progress">
-          <div class="focus-progress-ring" style="--progress:${progress * 3.6}deg"><span>${progress}%</span></div>
-          <div>
-            <span>Общий прогресс</span>
-            <strong>${allLessons.filter((lesson) => state.completedLessons.includes(lesson.id)).length} из ${allLessons.length} материалов</strong>
-          </div>
-        </div>
-        <div class="focus-hero-outcome">
-          <span>Результат недели</span>
-          <strong>${moduleOutcomes[currentModule.id]}</strong>
-        </div>
-      </aside>
-    </section>
-
-    <section class="section personal-route">
-      <div class="section-heading">
-        <div><span class="eyebrow">Траектория</span><h2>Четыре результата + Stories</h2></div>
-        <p>Четыре основных модуля ведут к готовой системе, а бонус помогает поддерживать ежедневный контакт с аудиторией.</p>
-      </div>
-      <div class="route-line">
-        ${modules.map((module) => {
-          const completed = module.lessons.every((lesson) => state.completedLessons.includes(lesson.id));
-          const current = module.id === currentModule.id;
-          const locked = state.moduleStatus[module.id] !== "open";
-          return `<button class="route-stage ${completed ? "is-done" : ""} ${current ? "is-current" : ""} ${locked ? "is-locked" : ""}" type="button" data-module-card="${module.id}"><span class="route-stage-marker">${completed ? "✓" : module.index}</span><span><small>${module.week}</small><strong>${module.title}</strong></span></button>`;
-        }).join("")}
-      </div>
-    </section>
-
-    <section class="section">
+    <section class="section" style="margin-top:0">
       <div class="section-heading">
         <div><span class="eyebrow">Программа</span><h2>Модули FOCUS</h2></div>
-        <p>Выбирай открытый модуль. Внутри — короткие уроки, практика и личная обратная связь.</p>
       </div>
       <div class="module-grid">${modules.map(renderModuleCard).join("")}</div>
-    </section>
-
-    <section class="section idea-audit-banner ${personal.isConfigured ? "is-ready" : ""}">
-      <div class="idea-audit-icon" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="idea-audit-copy">
-        <span class="eyebrow">FOCUS AUDIT</span>
-        <h2>Распаковка идей для Reels</h2>
-        <p>Ответь на вопросы о знаниях, характере и реальной жизни. Аудит соберёт три линии контента и даст 15 персональных идей, которые можно сразу превратить в сценарии.</p>
-        <div class="audit-pill-row"><span class="audit-pill">Экспертность</span><span class="audit-pill">Личность</span><span class="audit-pill">Жизнь</span></div>
-      </div>
-      <button class="button ${personal.isConfigured ? "button-secondary" : "button-primary"}" type="button" data-route="audit">${personal.isConfigured ? "Открыть мои идеи" : "Пройти аудит идей"}</button>
     </section>`;
 }
 

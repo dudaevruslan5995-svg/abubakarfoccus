@@ -35,7 +35,7 @@ async function start() {
   }
   try {
     const data = await request('me', null, 'GET'); window.focusUser = data.user; screen.remove(); document.documentElement.classList.remove('access-pending');
-    const script = document.createElement('script'); script.src = './app.js?v=18'; document.body.append(script);
+    const script = document.createElement('script'); script.src = './app.js?v=19'; document.body.append(script);
   } catch { showLogin(); }
 }
 start();
