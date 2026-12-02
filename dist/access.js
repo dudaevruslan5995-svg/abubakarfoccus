@@ -13,12 +13,20 @@ function showLogin(message = '') {
     screen.querySelector('.access-message').textContent = message;
     screen.querySelector('#student-login').addEventListener('submit', async event => {
       event.preventDefault(); const button = event.currentTarget.querySelector('button'); button.disabled = true;
-      try { await request('student-login', { email: screen.querySelector('#student-email').value }); await start(); }
+      const email = screen.querySelector('#student-email').value.trim().toLowerCase();
+      if (email === 'dudaevruslan5995@gmail.com') {
+        location.hash = 'admin';
+        showLogin();
+        screen.querySelector('#login-email').value = email;
+        screen.querySelector('#login-password').focus();
+        return;
+      }
+      try { await request('student-login', { email }); await start(); }
       catch (error) { screen.querySelector('.access-message').textContent = error.message; button.disabled = false; }
     });
     return;
   }
-  screen.innerHTML = `<div class="access-card"><span class="eyebrow">FOCUS</span><h1>Вход в FOCUS</h1><p>Ученикам нужна личная ссылка от наставника.</p><form id="mentor-login" class="form-grid"><div class="field full"><label for="login-email">Email наставника</label><input id="login-email" type="email" autocomplete="username" required></div><div class="field full"><label for="login-password">Пароль</label><input id="login-password" type="password" autocomplete="current-password" required></div><p class="access-message field full" role="alert"></p><button class="button button-primary field full" type="submit">Войти</button></form></div>`;
+  screen.innerHTML = `<div class="access-card"><span class="eyebrow">FOCUS</span><h1>Вход в FOCUS</h1><p>Введи почту и пароль наставника.</p><form id="mentor-login" class="form-grid"><div class="field full"><label for="login-email">Email наставника</label><input id="login-email" type="email" autocomplete="username" required></div><div class="field full"><label for="login-password">Пароль</label><input id="login-password" type="password" autocomplete="current-password" required></div><p class="access-message field full" role="alert"></p><button class="button button-primary field full" type="submit">Войти</button></form></div>`;
   screen.querySelector('.access-message').textContent = message;
   screen.querySelector('#mentor-login').addEventListener('submit', async event => {
     event.preventDefault(); const button = event.currentTarget.querySelector('button'); button.disabled = true;
@@ -28,7 +36,9 @@ function showLogin(message = '') {
 }
 async function start() {
   try {
-    const data = await request('me', null, 'GET'); window.focusUser = data.user; screen.remove(); document.documentElement.classList.remove('access-pending');
+    const data = await request('me', null, 'GET');
+    if (location.hash === '#admin' && data.user.role !== 'mentor') { showLogin(); return; }
+    window.focusUser = data.user; screen.remove(); document.documentElement.classList.remove('access-pending');
     const script = document.createElement('script'); script.src = './app.js?v=27'; document.body.append(script);
   } catch { showLogin(); }
 }
