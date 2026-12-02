@@ -605,7 +605,6 @@ function renderStudentHome() {
         <div style="position:relative;width:100%;aspect-ratio:16 / 9;margin:20px auto 0;background:#111;border-radius:16px;overflow:hidden">
           <iframe src="https://kinescope.io/embed/vAfys9NyhR65EeGgSazgjT" title="Вводный урок" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
         </div>
-        <p><a href="https://kinescope.io/vAfys9NyhR65EeGgSazgjT" target="_blank" rel="noopener noreferrer">Открыть видео отдельно</a></p>
       </details>
       <div class="section-heading">
         <div><span class="eyebrow">Программа</span><h2>Модули FOCUS</h2></div>
