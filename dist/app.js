@@ -510,12 +510,24 @@ function showToast(message) {
   toastTimer = setTimeout(() => toastElement.classList.remove("is-visible"), 2600);
 }
 
+function navigationSnapshot() {
+  return { focusNavigation: true, role: state.role, route: state.route, selectedModule: state.selectedModule, selectedLesson: state.selectedLesson };
+}
+function saveNavigation() {
+  const snapshot = navigationSnapshot();
+  const previous = history.state;
+  if (!previous?.focusNavigation || previous.role !== snapshot.role || previous.route !== snapshot.route ||
+      previous.selectedModule !== snapshot.selectedModule || previous.selectedLesson !== snapshot.selectedLesson) {
+    history.pushState(snapshot, "");
+  }
+}
 function setRoute(route, extras = {}) {
   if (state.role !== 'mentor' && ['admin','students','review','program'].includes(route)) return;
   if (route === "lesson" && state.route !== "lesson") state.lessonFocus = true;
   state.route = route;
   Object.assign(state, extras);
   saveState();
+  saveNavigation();
   document.body.classList.remove("menu-open");
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -526,8 +538,25 @@ function setRole(role) {
   state.role = role;
   state.route = role === "mentor" ? "admin" : "home";
   saveState();
+  saveNavigation();
   render();
 }
+
+window.addEventListener("popstate", (event) => {
+  const target = event.state;
+  if (!target?.focusNavigation || !pageMeta[target.route]) return;
+  const role = window.focusUser.role === 'mentor' && target.role === 'student' ? 'student' : window.focusUser.role;
+  if (role !== 'mentor' && ['admin','students','review','program'].includes(target.route)) return;
+  state.role = role;
+  state.route = target.route;
+  if (modules.some(module => module.id === target.selectedModule)) state.selectedModule = target.selectedModule;
+  if (allLessons.some(lesson => lesson.id === target.selectedLesson)) state.selectedLesson = target.selectedLesson;
+  document.body.classList.remove("menu-open");
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "auto" });
+});
+history.replaceState(navigationSnapshot(), "");
 
 function renderNavigation() {
   const items = navByRole[state.role];
