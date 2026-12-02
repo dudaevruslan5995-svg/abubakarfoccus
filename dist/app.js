@@ -522,7 +522,7 @@ function setRoute(route, extras = {}) {
 }
 
 function setRole(role) {
-  if (role !== window.focusUser.role) return;
+  if (window.focusUser.role !== 'mentor' || !['student', 'mentor'].includes(role)) return;
   state.role = role;
   state.route = role === "mentor" ? "admin" : "home";
   saveState();
@@ -579,7 +579,8 @@ function render() {
     review: renderReview,
     program: renderProgram
   };
-  view.innerHTML = (renderers[state.route] || renderStudentHome)();
+  const switcher = window.focusUser.role === 'mentor' ? `<div class="panel panel-inner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap"><strong>${state.role === 'mentor' ? 'Панель наставника' : 'Просмотр как ученик'}</strong><button class="button button-secondary" type="button" data-role="${state.role === 'mentor' ? 'student' : 'mentor'}">${state.role === 'mentor' ? 'Посмотреть как ученик' : 'Вернуться к наставнику'}</button></div>` : '';
+  view.innerHTML = switcher + (renderers[state.route] || renderStudentHome)();
 }
 
 function getContinueLesson() {
@@ -907,55 +908,11 @@ function renderProfile() {
     </section>`;
 }
 
-function renderAdmin() {
-  return `<section class="section-heading" style="margin-top:0"><div><span class="eyebrow">Панель наставника</span><h2>Ученики FOCUS</h2></div><button class="button button-primary" type="button" data-open-student-modal>Добавить ученика</button></section><section class="panel panel-inner"><h3>Приглашения</h3>${serverStudents.length ? `<div class="lesson-list">${serverStudents.map(s => `<div class="lesson-row"><span class="avatar">${escapeHTML(s.name.charAt(0))}</span><div><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.format)}</small></div><span class="tag">${s.activated ? 'Активировано' : 'Ожидает активации'}</span></div>`).join('')}</div>` : '<p>Здесь появятся приглашённые ученики.</p>'}</section>`;
-  const reviewCount = state.reviewItems.filter((item) => item.status === "review").length;
-  const average = state.students.length ? Math.round(state.students.reduce((sum, student) => sum + student.progress, 0) / state.students.length) : 0;
-  return `
-    <section class="hero" style="min-height:330px">
-      <div class="hero-copy">
-        <span class="eyebrow">Панель наставника</span>
-        <h2 style="font-size:clamp(2.6rem,6vw,5.6rem)">Весь поток <em>перед глазами</em></h2>
-        <p>Следи за движением учеников, открывай модули и проверяй работы в одном месте.</p>
-        <div class="hero-actions"><button class="button button-primary" type="button" data-route="review">Проверить работы</button><button class="button button-secondary" type="button" data-open-student-modal>Добавить ученика</button></div>
-      </div>
-      <div class="hero-panel"><span class="eyebrow">Домашние задания</span><div class="hero-panel-number">${reviewCount}</div><p>работ ожидают твоей проверки</p><div class="hero-panel-footer"><span>Средний прогресс потока</span><strong>${average}%</strong></div></div>
-    </section>
-    <section class="section">
-      <div class="stat-grid">
-        <article class="stat-card accent"><span>Ученики</span><strong>${state.students.length}/8</strong><small>мест занято</small></article>
-        <article class="stat-card"><span>Личное наставничество</span><strong>${state.students.filter((student) => student.format === "Личное").length}</strong><small>осталось 1 место</small></article>
-        <article class="stat-card"><span>Группа</span><strong>${state.students.filter((student) => student.format === "Группа").length}</strong><small>осталось 3 места</small></article>
-        <article class="stat-card"><span>На проверке</span><strong>${reviewCount}</strong><small>работы учеников</small></article>
-      </div>
-    </section>
-    <section class="section split-layout">
-      <div class="panel">
-        <div class="panel-header"><h3>Последние работы</h3><button class="text-link" type="button" data-route="review">Все работы</button></div>
-        <div class="submission-list">${state.reviewItems.filter((item) => item.status === "review").slice(0, 3).map(renderReviewRow).join("") || `<div class="empty-state"><div><strong>Все работы проверены</strong><p>Новые задания появятся здесь после отправки.</p></div></div>`}</div>
-      </div>
-      <div class="panel">
-        <div class="panel-header"><h3>Активность учеников</h3><button class="text-link" type="button" data-route="students">Все ученики</button></div>
-        <div class="lesson-list">${state.students.slice(0, 4).map((student) => `<div class="lesson-row"><span class="avatar">${escapeHTML(student.name.at(-1))}</span><div><strong>${escapeHTML(student.name)}</strong><small>${escapeHTML(student.direction)}</small></div><div class="lesson-meta">${student.progress}%</div></div>`).join("")}</div>
-      </div>
-    </section>`;
-}
-
+function renderAdmin() { return renderStudents(); }
 function renderStudents() {
-  return renderAdmin();
-  return `
-    <section class="section-heading" style="margin-top:0">
-      <div><span class="eyebrow">Поток 01</span><h2>Ученики</h2></div>
-      <button class="button button-primary" type="button" data-open-student-modal>Добавить ученика</button>
-    </section>
-    <section class="panel table-wrap">
-      <table class="data-table">
-        <thead><tr><th>Ученик</th><th>Формат</th><th>Прогресс</th><th>Дедлайн</th><th>Последний вход</th></tr></thead>
-        <tbody>${state.students.map((student) => `<tr><td><div class="student-cell"><span class="avatar">${escapeHTML(student.name.at(-1))}</span><span><strong>${escapeHTML(student.name)}</strong><small>${escapeHTML(student.direction)}</small></span></div></td><td><span class="tag ${student.format === "Личное" ? "green" : ""}">${escapeHTML(student.format)}</span></td><td><div class="table-progress"><div class="progress-track"><span style="width:${student.progress}%"></span></div><strong>${student.progress}%</strong></div></td><td>${escapeHTML(student.deadline)}</td><td>${escapeHTML(student.lastSeen)}</td></tr>`).join("")}</tbody>
-      </table>
-    </section>`;
+  return `<section class="section-heading" style="margin-top:0"><div><span class="eyebrow">Панель наставника</span><h2>Ученики FOCUS</h2></div></section>
+    <section class="panel panel-inner"><div class="lesson-list">${serverStudents.length ? serverStudents.map(s => `<div class="lesson-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong style="overflow-wrap:anywhere">${escapeHTML(s.email)}</strong><small>${s.revoked ? 'Доступ закрыт' : s.entered ? 'Входил в обучение' : 'Доступ открыт · ещё не входил'}</small></div>${s.revoked ? '' : `<button class="button button-secondary" type="button" data-revoke-student="${escapeHTML(s.email)}">Закрыть доступ</button>`}</div>`).join('') : '<p>Загружаем список учеников…</p>'}</div></section>`;
 }
-
 function renderReviewRow(item) {
   const lesson = getLesson(item.lessonId);
   return `<article class="submission-row"><span class="avatar">${escapeHTML(item.owner.at(-1))}</span><div><strong>${escapeHTML(item.owner)} · ${lesson.title}</strong><small>${escapeHTML(item.direction)} · ${escapeHTML(item.submittedAt)}</small><p>${escapeHTML(item.text)}</p><small>Файл: ${escapeHTML(item.fileName || "не приложен")}</small></div><span class="status-badge ${item.status}">${statusLabel(item.status)}</span></article>`;
@@ -1018,7 +975,20 @@ function openStudentModal() {
     </form>`);
 }
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
+  const revoke = event.target.closest("[data-revoke-student]");
+  if (revoke && window.focusUser.role === 'mentor') {
+    const email = revoke.dataset.revokeStudent;
+    if (!window.confirm(`Закрыть доступ для ${email}?`)) return;
+    revoke.disabled = true;
+    try {
+      const response = await fetch('/api/access?action=revoke-student', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email}) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Ошибка');
+      showToast('Доступ закрыт'); await refreshStudents();
+    } catch (error) { revoke.disabled = false; showToast(error.message || 'Не удалось закрыть доступ'); }
+    return;
+  }
   if (event.target.closest("[data-theme-toggle]")) { state.theme = (state.theme || "light") === "dark" ? "light" : "dark"; saveState(); return render(); }
   if (event.target.closest("[data-focus-toggle]")) { state.lessonFocus = state.lessonFocus === false; saveState(); return render(); }
   const roleButton = event.target.closest("[data-role]");

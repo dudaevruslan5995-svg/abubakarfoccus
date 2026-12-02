@@ -5,6 +5,7 @@ const allowedStudentEmails = new Set(['abdaev.pvp@gmail.com', 'rajipov911@mail.r
 const random = () => randomBytes(32).toString('base64url');
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const invitePath = (token) => `${namespace}invites/${hash(token)}.json`;
+const revokedPath = (email) => `${namespace}revoked/${hash(email)}.json`;
 const sessionPath = (token) => `${namespace}sessions/${hash(token)}.json`;
 const options = { access: 'private', addRandomSuffix: false, contentType: 'application/json' };
 const now = () => Date.now();
@@ -24,7 +25,12 @@ async function session(req) {
   const token = cookie(req);
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const record = await read(sessionPath(token));
-  return record && record.data.expires > now() && (record.data.role !== 'student' || allowedStudentEmails.has(String(record.data.email || '').trim().toLowerCase())) ? record.data : null;
+  if (!record || record.data.expires <= now()) return null;
+  if (record.data.role === 'student') {
+    const email = String(record.data.email || '').trim().toLowerCase();
+    if (!allowedStudentEmails.has(email) || await read(revokedPath(email))) return null;
+  }
+  return record.data;
 }
 function passwordMatches(input) {
   const parts = (process.env.FOCUS_ADMIN_PASSWORD_HASH || '').split(':');
@@ -47,8 +53,18 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && action === 'me') { const user = await session(req); return send(res, user ? 200 : 401, user ? { user: { role: user.role, name: user.name, format: user.format } } : { error: 'Требуется вход' }); }
     if (req.method === 'GET' && action === 'students') {
       const user = await session(req); if (!user || user.role !== 'mentor') return send(res, 403, { error: 'Нет доступа' });
-      let cursor; const students = [];
-      do { const page = await list({ prefix: `${namespace}invites/`, cursor, limit: 100 }); for (const blob of page.blobs) { const item = await read(blob.pathname); if (item) students.push({ name: item.data.name, email: item.data.email || '', format: item.data.format, activated: item.data.used, expires: item.data.expires }); } cursor = page.hasMore ? page.cursor : undefined; } while (cursor && students.length < 500);
+      let cursor; const entered = new Set();
+      do {
+        const page = await list({ prefix: `${namespace}sessions/`, cursor, limit: 100 });
+        for (const blob of page.blobs) {
+          const item = await read(blob.pathname);
+          if (item?.data.role === 'student' && item.data.email) entered.add(String(item.data.email).trim().toLowerCase());
+        }
+        cursor = page.hasMore ? page.cursor : undefined;
+      } while (cursor);
+      const students = await Promise.all([...allowedStudentEmails].map(async email => ({
+        email, entered: entered.has(email), revoked: Boolean(await read(revokedPath(email)))
+      })));
       return send(res, 200, { students });
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'Метод не поддерживается' });
@@ -68,9 +84,17 @@ export default async function handler(req, res) {
       const token = random(); await create(invitePath(token), { name, format, used: false, created: now(), expires: now() + 7 * 86400000 });
       return send(res, 200, { url: `${origin}/#invite=${token}` });
     }
+    if (action === 'revoke-student') {
+      const user = await session(req);
+      if (!user || user.role !== 'mentor') return send(res, 403, { error: 'Нет доступа' });
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!allowedStudentEmails.has(email)) return send(res, 404, { error: 'Ученик не найден' });
+      if (!await read(revokedPath(email))) await create(revokedPath(email), { email, revokedAt: now() });
+      return send(res, 200, { ok: true });
+    }
     if (action === 'student-login') {
       const email = String(body.email || '').trim().toLowerCase();
-      if (!allowedStudentEmails.has(email)) return send(res, 403, { error: 'Доступ для этой почты не открыт. Обратись к наставнику.' });
+      if (!allowedStudentEmails.has(email) || await read(revokedPath(email))) return send(res, 403, { error: 'Доступ для этой почты не открыт. Обратись к наставнику.' });
       const token = random();
       await create(sessionPath(token), { role: 'student', name: email, email, format: 'Групповое', expires: now() + 365 * 86400000 });
       setSession(res, token);
