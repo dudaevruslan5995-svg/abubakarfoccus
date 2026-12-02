@@ -29,7 +29,7 @@ function showLogin(message = '') {
 async function start() {
   try {
     const data = await request('me', null, 'GET'); window.focusUser = data.user; screen.remove(); document.documentElement.classList.remove('access-pending');
-    const script = document.createElement('script'); script.src = './app.js?v=21'; document.body.append(script);
+    const script = document.createElement('script'); script.src = './app.js?v=22'; document.body.append(script);
   } catch { showLogin(); }
 }
 start();

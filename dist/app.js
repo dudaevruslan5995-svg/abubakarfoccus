@@ -600,12 +600,12 @@ function getModuleStartLesson(module) {
 function renderStudentHome() {
   return `
     <section class="section" style="margin-top:0">
-      <details style="max-width:900px;margin:0 auto 36px;text-align:center">
-        <summary class="button button-primary" style="display:inline-flex;justify-content:center;cursor:pointer;list-style:none">Вводный урок</summary>
-        <div style="position:relative;width:100%;aspect-ratio:16 / 9;margin:20px auto 0;background:#111;border-radius:16px;overflow:hidden">
-          <iframe src="https://kinescope.io/embed/vAfys9NyhR65EeGgSazgjT" title="Вводный урок" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+      <section class="intro-lesson" aria-labelledby="intro-lesson-title">
+        <h2 id="intro-lesson-title">Вводный урок</h2>
+        <div class="intro-video">
+          <iframe src="https://kinescope.io/embed/vAfys9NyhR65EeGgSazgjT" title="Вводный урок" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
         </div>
-      </details>
+      </section>
       <div class="section-heading">
         <div><span class="eyebrow">Программа</span><h2>Модули FOCUS</h2></div>
       </div>
