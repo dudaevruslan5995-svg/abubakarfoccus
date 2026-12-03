@@ -94,6 +94,13 @@ export default async function handler(req, res) {
     }
     if (action === 'student-login') {
       const email = String(body.email || '').trim().toLowerCase();
+      // Restore this student's access once, without overriding any later mentor revocation.
+      if (email === 'mag0madov.7773@gmail.com') {
+        const previousRevocation = await read(revokedPath(email));
+        if (previousRevocation && Number(previousRevocation.data.revokedAt) <= 1796318561726) {
+          await del(revokedPath(email));
+        }
+      }
       if (!allowedStudentEmails.has(email) || await read(revokedPath(email))) return send(res, 403, { error: 'Доступ для этой почты не открыт. Обратись к наставнику.' });
       const token = random();
       await create(sessionPath(token), { role: 'student', name: email, email, format: 'Групповое', expires: now() + 365 * 86400000 });
