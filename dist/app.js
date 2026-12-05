@@ -771,7 +771,7 @@ function renderLesson() {
       <div class="lesson-controls"><button class="button button-secondary button-small" type="button" data-focus-toggle aria-label="Показать или скрыть меню">☰</button><button class="button button-secondary button-small" type="button" data-theme-toggle>◐ Тема</button><button class="text-link" type="button" data-route="learning">К программе</button></div>
       <div class="lesson-columns"><div class="lesson-content">
       <span class="eyebrow">${parent ? parent.title : 'Вводный урок'}</span><h2>${lesson.title}</h2>
-      ${lesson.videoId ? `<div class="video-stage" style="position:relative;display:block;aspect-ratio:16/9;min-height:0;overflow:hidden"><iframe src="https://kinescope.io/embed/${encodeURIComponent(lesson.videoId)}" title="${escapeHTML(lesson.title)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><p style="color:var(--muted);margin:18px 0 24px">${escapeHTML(lesson.description)}</p>` : `<div class="video-stage"><span class="video-label">Видео будет добавлено наставником</span></div>`}
+      ${lesson.videoId ? `<div class="video-stage" style="position:relative;display:block;aspect-ratio:16/9;min-height:0;overflow:hidden"><button type="button" data-play-lesson-video="${escapeHTML(lesson.videoId)}" data-video-title="${escapeHTML(lesson.title)}" aria-label="Смотреть урок: ${escapeHTML(lesson.title)}" style="position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;margin:0;padding:24px;border:0;border-radius:inherit;background:#131210;color:#f4f0e8;cursor:pointer;font:inherit"><span style="font-size:clamp(22px,4vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1.12;text-align:center">${escapeHTML(lesson.title)}</span></button></div><p style="color:var(--muted);margin:18px 0 24px">${escapeHTML(lesson.description)}</p>` : `<div class="video-stage"><span class="video-label">Видео будет добавлено наставником</span></div>`}
       <div class="lesson-forms"><section class="panel panel-inner"><h3>Комментарий</h3>${comments.map(c => `<p>${escapeHTML(c.text)}</p>`).join('')}<form id="comment-form" class="form-grid"><input type="hidden" name="lessonId" value="${lesson.id}"><div class="field full"><textarea name="text" required placeholder="Напиши комментарий"></textarea></div><button class="button button-secondary" type="submit">Отправить</button></form></section>
       <section class="panel panel-inner"><h3>Домашнее задание</h3><p>${escapeHTML(lesson.homework)}</p>${lesson.homeworkTasks ? `<ol style="padding-left:22px;line-height:1.6">${lesson.homeworkTasks.map(task => `<li style="margin-bottom:8px">${escapeHTML(task)}</li>`).join("")}</ol>` : ""}<form id="assignment-form" class="form-grid"><input type="hidden" name="lessonId" value="${lesson.id}"><div class="field full"><textarea name="text" required placeholder="Что ты сделал?"></textarea></div><div class="field full"><input name="file" type="file" aria-label="Прикрепить файл"></div><button class="button button-primary" type="submit">Отправить</button></form></section></div>
       <div class="lesson-bottom"><button class="button button-secondary" data-complete="${lesson.id}" type="button">${done ? '✓ Урок просмотрен' : 'Отметить урок как просмотрено'}</button>${next ? `<button class="button button-primary" type="button" data-lesson="${next.id}">Перейти к следующему уроку</button>` : '<button class="button button-primary" type="button" data-route="learning">К программе</button>'}</div>
@@ -1038,6 +1038,17 @@ document.addEventListener("click", async (event) => {
       !document.getElementById("sidebar").contains(event.target) &&
       !document.getElementById("mobile-menu").contains(event.target)) {
     document.body.classList.remove("menu-open");
+    return;
+  }
+  const videoCover = event.target.closest("[data-play-lesson-video]");
+  if (videoCover) {
+    const frame = document.createElement('iframe');
+    frame.src = 'https://kinescope.io/embed/' + encodeURIComponent(videoCover.dataset.playLessonVideo) + '?autoplay=1';
+    frame.title = videoCover.dataset.videoTitle;
+    frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    frame.allowFullscreen = true;
+    frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    videoCover.replaceWith(frame);
     return;
   }
   const revoke = event.target.closest("[data-revoke-student]");
