@@ -675,7 +675,7 @@ function renderStudentHome() {
 function renderModuleCard(module) {
   const isOpen = state.moduleStatus[module.id] === "open";
   return `
-    <article class="module-card ${isOpen ? "is-open" : "is-locked"}" data-index="${module.index}" data-module-card="${module.id}" tabindex="0" role="button" aria-label="${isOpen ? `Открыть модуль ${module.title}` : `Модуль ${module.title} откроется ${module.unlockDate}`}">
+    <article class="module-card ${isOpen ? "is-open" : "is-locked"}" data-index="${module.index}" data-module-card="${module.id}" tabindex="0" role="button" aria-label="${isOpen ? `Открыть модуль ${module.title}` : `Модуль ${module.title} откроется скоро`}">
       <div class="module-card-media" aria-hidden="true">
         <img src="${module.image}" alt="" loading="lazy" decoding="async" style="object-position:${module.imagePosition}" />
       </div>
@@ -720,7 +720,7 @@ function renderModule() {
   if (!isOpen) {
     return `
       <section class="empty-state panel">
-        <div><span class="eyebrow">${module.week}</span><strong>${module.title}</strong><p>Модуль откроется ${module.unlockDate}. Пока продолжай выполнять задания текущей недели.</p><div class="button-row" style="justify-content:center;margin-top:20px"><button class="button button-primary" type="button" data-route="learning">Вернуться к программе</button></div></div>
+        <div><span class="eyebrow">${module.week}</span><strong>${module.title}</strong><p>Откроется скоро.</p><div class="button-row" style="justify-content:center;margin-top:20px"><button class="button button-primary" type="button" data-route="learning">Вернуться к программе</button></div></div>
       </section>`;
   }
   const completed = module.lessons.filter((lesson) => state.completedLessons.includes(lesson.id)).length;
@@ -999,7 +999,7 @@ function renderProgram() {
     <section class="admin-card-grid">
       ${modules.map((module) => {
         const open = state.moduleStatus[module.id] === "open";
-        return `<article class="admin-card"><div style="display:flex;justify-content:space-between;gap:12px"><span class="tag ${open ? "green" : ""}">${module.week}</span><span class="status-badge ${open ? "open" : ""}">${open ? "Открыт" : "Закрыт"}</span></div><h3>${module.title}</h3><p>${module.lessons.length} уроков · ${module.unlockDate}</p><div class="button-row"><button class="button ${open ? "button-secondary" : "button-primary"} button-small" type="button" data-module-action="${open ? "lock" : "open"}" data-module-id="${module.id}">${open ? "Закрыть модуль" : "Открыть модуль"}</button><button class="button button-secondary button-small" type="button" data-module="${module.id}">Посмотреть</button></div></article>`;
+        return `<article class="admin-card"><div style="display:flex;justify-content:space-between;gap:12px"><span class="tag ${open ? "green" : ""}">${module.week}</span><span class="status-badge ${open ? "open" : ""}">${open ? "Открыт" : "Закрыт"}</span></div><h3>${module.title}</h3><p>${module.lessons.length} уроков · ${open ? "Открыт" : "Откроется скоро"}</p><div class="button-row"><button class="button ${open ? "button-secondary" : "button-primary"} button-small" type="button" data-module-action="${open ? "lock" : "open"}" data-module-id="${module.id}">${open ? "Закрыть модуль" : "Открыть модуль"}</button><button class="button button-secondary button-small" type="button" data-module="${module.id}">Посмотреть</button></div></article>`;
       }).join("")}
     </section>
     <section class="section panel panel-inner">
@@ -1079,7 +1079,7 @@ document.addEventListener("click", async (event) => {
   if (moduleButton) {
     const module = getModule(moduleButton.dataset.module || moduleButton.dataset.moduleCard);
     if (state.role === "student" && state.moduleStatus[module.id] !== "open") {
-      return showToast(`Модуль откроется ${module.unlockDate}`);
+      return showToast(`Откроется скоро`);
     }
     const lesson = getModuleStartLesson(module);
     return setRoute("lesson", { selectedModule: module.id, selectedLesson: lesson.id });
@@ -1090,7 +1090,7 @@ document.addEventListener("click", async (event) => {
     const lesson = getLesson(lessonButton.dataset.lesson);
     const parent = getLessonModule(lesson.id);
     if (state.role === "student" && parent && state.moduleStatus[parent.id] !== "open") {
-      return showToast(`Модуль откроется ${parent.unlockDate}`);
+      return showToast(`Откроется скоро`);
     }
     return setRoute("lesson", { selectedLesson: lesson.id });
   }
