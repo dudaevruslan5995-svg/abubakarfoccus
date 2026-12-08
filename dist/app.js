@@ -364,6 +364,7 @@ const navByRole = {
   mentor: [
     { id: "admin", label: "Обзор", icon: "⌂" },
     { id: "students", label: "Ученики", icon: "●" },
+    { id: "program", label: "Модули", icon: "▦" },
     { id: "profile", label: "Профиль", icon: "○" }
   ]
 };
@@ -434,7 +435,7 @@ function loadState() {
 
 let state = loadState();
 state.role = window.focusUser.role;
-if (state.role === 'mentor' && !['admin','students','review','program','profile'].includes(state.route)) state.route = 'admin';
+if (state.role === 'mentor' && !['admin','students','review','program','profile','module','lesson'].includes(state.route)) state.route = 'admin';
 if (state.role === 'student' && ['admin','students','review','program'].includes(state.route)) state.route = 'home';
 let serverStudents = [];
 // Apply the new light palette once, while preserving subsequent theme choices.
@@ -681,7 +682,7 @@ function renderStudentHome() {
 }
 
 function renderModuleCard(module) {
-  const isOpen = state.moduleStatus[module.id] === "open";
+  const isOpen = state.role === "mentor" || state.moduleStatus[module.id] === "open";
   return `
     <article class="module-card ${isOpen ? "is-open" : "is-locked"}" data-index="${module.index}" data-module-card="${module.id}" tabindex="0" role="button" aria-label="${isOpen ? `Открыть модуль ${module.title}` : `Модуль ${module.title} откроется скоро`}">
       <div class="module-card-media" aria-hidden="true">
@@ -999,22 +1000,7 @@ function renderReview() {
 }
 
 function renderProgram() {
-  return `
-    <section class="section-heading" style="margin-top:0">
-      <div><span class="eyebrow">Четыре недели</span><h2>Программа обучения</h2></div>
-      <p>Открывай модули по расписанию. Изменение сразу отражается в режиме ученика этого браузера.</p>
-    </section>
-    <section class="admin-card-grid">
-      ${modules.map((module) => {
-        const open = state.moduleStatus[module.id] === "open";
-        return `<article class="admin-card"><div style="display:flex;justify-content:space-between;gap:12px"><span class="tag ${open ? "green" : ""}">${module.week}</span><span class="status-badge ${open ? "open" : ""}">${open ? "Открыт" : "Закрыт"}</span></div><h3>${module.title}</h3><p>${module.lessons.length} уроков · ${open ? "Открыт" : "Откроется скоро"}</p><div class="button-row"><button class="button ${open ? "button-secondary" : "button-primary"} button-small" type="button" data-module-action="${open ? "lock" : "open"}" data-module-id="${module.id}">${open ? "Закрыть модуль" : "Открыть модуль"}</button><button class="button button-secondary button-small" type="button" data-module="${module.id}">Посмотреть</button></div></article>`;
-      }).join("")}
-    </section>
-    <section class="section panel panel-inner">
-      <span class="eyebrow">Материалы</span>
-      <h3 style="font-size:1.7rem">Видео ещё не добавлены</h3>
-      <p style="color:var(--muted);max-width:760px">Структура уроков уже готова. Следующим этапом подключим настоящие видео, файлы и управление содержанием без редактирования кода.</p>
-    </section>`;
+  return `<section class="section-heading" style="margin-top:0"><div><span class="eyebrow">FOCUS</span><h2>Модули обучения</h2></div></section><section class="module-grid">${modules.map(renderModuleCard).join("")}</section>`;
 }
 
 function openModal(content) {
@@ -1080,7 +1066,7 @@ document.addEventListener("click", async (event) => {
   const routeButton = event.target.closest("[data-route]");
   if (routeButton) {
     event.preventDefault();
-    return setRoute(routeButton.dataset.route);
+    return setRoute(state.role === "mentor" && routeButton.dataset.route === "learning" ? "program" : routeButton.dataset.route);
   }
 
   const moduleButton = event.target.closest("[data-module], [data-module-card]");
