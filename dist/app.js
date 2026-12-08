@@ -330,6 +330,170 @@ const courseModulesV9 = [
   }
 ];
 
+courseModulesV9[0].lessons.push({
+  "id": "m1-ideas-30",
+  "title": "30 готовых идей для Reels",
+  "description": "Выбери тему под свою сферу и сними по подсказке. 10 идей раскрывают экспертность, 10 — личность, ещё 10 помогают показать жизнь и работу.",
+  "points": [
+    "Экспертность",
+    "Личность",
+    "Жизнь"
+  ],
+  "homework": "Выбери пять идей, адаптируй их под свою сферу и напиши первые фразы для каждого ролика. Одну идею подготовь к съёмке.",
+  "ideas": [
+    {
+      "category": "Экспертность",
+      "title": "3 ошибки, из-за которых ты теряешь результат",
+      "task": "Назови три частые ошибки в своей сфере. Покажи одну на примере и объясни, как её исправить."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Не делай так. Сделай вот так",
+      "task": "Сними неправильный и правильный вариант одной задачи: ракурс, оформление объявления, выбор товара или работу с ИИ."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Проверь это перед тем, как платить",
+      "task": "Дай три критерия выбора товара или специалиста. Покажи каждый критерий крупным планом."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Самый частый вопрос моих клиентов",
+      "task": "Выбери реальный вопрос и ответь за 30–45 секунд. Добавь один конкретный пример."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Как я делаю это по шагам",
+      "task": "Разбей одну рабочую задачу на три действия. Сними руки, экран или процесс и добавь короткие подписи."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Было → сделали → получили",
+      "task": "Покажи реальный кейс: исходную задачу, свои действия и подтверждённый результат. Не придумывай цифры."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Миф, в который до сих пор верят",
+      "task": "Назови заблуждение в своей сфере и покажи пример, который помогает разобраться."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Дешёвый или дорогой: за что доплачиваем?",
+      "task": "Сравни два инструмента, товара или подхода по трём понятным критериям. Объясни, кому какой подходит."
+    },
+    {
+      "category": "Экспертность",
+      "title": "Из чего складывается моя цена",
+      "task": "Покажи этапы работы: подготовку, время, материалы и проверку результата. Объясни ценность каждого этапа."
+    },
+    {
+      "category": "Экспертность",
+      "title": "3 инструмента, которыми я пользуюсь каждый день",
+      "task": "Покажи три приложения или предмета. Для каждого назови одну задачу, которую он решает."
+    },
+    {
+      "category": "Личность",
+      "title": "Почему я вообще начал этим заниматься",
+      "task": "Расскажи о конкретном событии, которое привело тебя в профессию. Добавь архивный кадр или рабочий предмет."
+    },
+    {
+      "category": "Личность",
+      "title": "Моя ошибка, которая дорого мне обошлась",
+      "task": "Расскажи, что произошло, в чём была твоя ошибка и какой вывод ты сделал. Закончи полезным советом."
+    },
+    {
+      "category": "Личность",
+      "title": "Принцип, который я не нарушу ради денег",
+      "task": "Назови один свой принцип и реальную ситуацию, когда пришлось его отстоять."
+    },
+    {
+      "category": "Личность",
+      "title": "Вот с чего я начинал",
+      "task": "Сопоставь первую работу и нынешнюю. Объясни, что изменилось благодаря практике."
+    },
+    {
+      "category": "Личность",
+      "title": "Почему я отказался от этого заказа",
+      "task": "Расскажи об отказе без раскрытия чужих личных данных. Объясни, какие условия для тебя важны."
+    },
+    {
+      "category": "Личность",
+      "title": "Был момент, когда я хотел всё бросить",
+      "task": "Опиши один трудный период, действие, которое помогло продолжить, и чему он тебя научил."
+    },
+    {
+      "category": "Личность",
+      "title": "Раньше я думал так. Теперь — иначе",
+      "task": "Выбери убеждение о работе или контенте, которое изменилось с опытом. Приведи один пример."
+    },
+    {
+      "category": "Личность",
+      "title": "Моя цель на ближайший месяц",
+      "task": "Назови один конкретный результат и три шага к нему. Позже сними продолжение с итогами."
+    },
+    {
+      "category": "Личность",
+      "title": "Совет, который я дал бы себе в начале",
+      "task": "Обратись к себе-новичку. Дай один совет и объясни его через свой опыт."
+    },
+    {
+      "category": "Личность",
+      "title": "То, чего обычно не видно в моём блоге",
+      "task": "Покажи подготовку или трудности за готовым результатом. Расскажи, почему продолжаешь этим заниматься."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Один рабочий день за 30 секунд",
+      "task": "Сними начало дня, главную задачу, процесс и итог. Собери четыре коротких эпизода с подписями."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Что у меня в рабочей сумке",
+      "task": "Покажи 3–5 нужных вещей и объясни, для чего каждая. Заверши предметом, без которого не выходишь на работу."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Что я делаю за 15 минут до работы",
+      "task": "Покажи свою подготовку: план, проверку оборудования, материалов или задач. Добавь короткий чек-лист."
+    },
+    {
+      "category": "Жизнь",
+      "title": "План был один, но всё пошло иначе",
+      "task": "Сними рабочую неожиданность и то, как ты её решил. Построй ролик вокруг одного события."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Маленькая победа этой недели",
+      "task": "Покажи завершённую задачу или новый навык. Объясни, почему для тебя это важный шаг."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Сегодня учусь тому, что давно откладывал",
+      "task": "Покажи первую попытку, исправление ошибки и результат. Предложи аудитории следить за продолжением."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Одна мысль после сегодняшней встречи",
+      "task": "Расскажи о полезной мысли, которую забрал с созвона, встречи или мероприятия, и как применишь её."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Из обычного момента — идея для контента",
+      "task": "Покажи вопрос клиента, деталь на улице или рабочую ситуацию. Объясни, как из неё получилась тема Reels."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Процесс, который я обычно не показываю",
+      "task": "Сними упаковку заказа, настройку камеры, подготовку объекта или проверку результата. Добавь пояснение, зачем это нужно."
+    },
+    {
+      "category": "Жизнь",
+      "title": "Эксперимент на три дня",
+      "task": "Выбери одно небольшое действие и повторяй его три дня. Сними старт, наблюдение и честный итог."
+    }
+  ]
+});
+
 modules.splice(0, modules.length, ...courseModulesV9);
 
 const introLesson = {
@@ -771,7 +935,7 @@ function renderLesson() {
       <div class="lesson-controls"><button class="button button-secondary button-small" type="button" data-focus-toggle aria-label="Показать или скрыть меню">☰</button><button class="button button-secondary button-small" type="button" data-theme-toggle>◐ Тема</button><button class="text-link" type="button" data-route="learning">К программе</button></div>
       <div class="lesson-columns"><div class="lesson-content">
       <span class="eyebrow">${parent ? parent.title : 'Вводный урок'}</span><h2>${lesson.title}</h2>
-      ${lesson.videoId ? `<div class="video-stage" style="position:relative;display:block;aspect-ratio:16/9;min-height:0;overflow:hidden"><button type="button" data-play-lesson-video="${escapeHTML(lesson.videoId)}" data-video-title="${escapeHTML(lesson.title)}" aria-label="Смотреть урок: ${escapeHTML(lesson.coverTitle || lesson.title)}" style="position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden;margin:0;padding:0;border:0;border-radius:inherit;background:#131210;color:#f4f0e8;cursor:pointer;font:inherit">${lesson.poster ? `<img src="${escapeHTML(lesson.poster)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />` : ""}<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,9,.64),rgba(10,10,9,.48) 45%,rgba(10,10,9,.7))"></span><span style="position:absolute;top:11%;left:5%;right:5%;font-size:clamp(20px,3.8vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1.08;text-align:center">${escapeHTML(lesson.coverTitle || lesson.title)}</span><span aria-hidden="true" style="position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(48px,7vw,88px);height:clamp(48px,7vw,88px);border-radius:50%;background:#d4bea0;color:#131210;box-shadow:0 6px 30px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" fill="currentColor" style="width:42%;height:42%;margin-left:5%"><path d="M7 4.5v15L20 12Z"/></svg></span><span style="position:absolute;left:5%;right:5%;bottom:10%;font-size:clamp(12px,1.4vw,20px);font-weight:600;text-align:center">Смотреть урок</span></button></div><p style="color:var(--muted);margin:18px 0 24px">${escapeHTML(lesson.description)}</p>` : `<div class="video-stage"><span class="video-label">Видео будет добавлено наставником</span></div>`}
+      ${lesson.ideas ? `<section class="panel panel-inner"><p style="color:var(--muted);margin:0 0 20px">${escapeHTML(lesson.description)}</p><div class="lesson-list">${lesson.ideas.map((idea, i) => `<article style="padding:18px 0;border-top:1px solid var(--line)"><span class="eyebrow">${String(i + 1).padStart(2, "0")} · ${escapeHTML(idea.category)}</span><h3 style="margin:8px 0;font-size:1.15rem">${escapeHTML(idea.title)}</h3><p style="margin:0;color:var(--muted);line-height:1.6">${escapeHTML(idea.task)}</p></article>`).join("")}</div></section>` : lesson.videoId ? `<div class="video-stage" style="position:relative;display:block;aspect-ratio:16/9;min-height:0;overflow:hidden"><button type="button" data-play-lesson-video="${escapeHTML(lesson.videoId)}" data-video-title="${escapeHTML(lesson.title)}" aria-label="Смотреть урок: ${escapeHTML(lesson.coverTitle || lesson.title)}" style="position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden;margin:0;padding:0;border:0;border-radius:inherit;background:#131210;color:#f4f0e8;cursor:pointer;font:inherit">${lesson.poster ? `<img src="${escapeHTML(lesson.poster)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />` : ""}<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,9,.64),rgba(10,10,9,.48) 45%,rgba(10,10,9,.7))"></span><span style="position:absolute;top:11%;left:5%;right:5%;font-size:clamp(20px,3.8vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1.08;text-align:center">${escapeHTML(lesson.coverTitle || lesson.title)}</span><span aria-hidden="true" style="position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(48px,7vw,88px);height:clamp(48px,7vw,88px);border-radius:50%;background:#d4bea0;color:#131210;box-shadow:0 6px 30px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" fill="currentColor" style="width:42%;height:42%;margin-left:5%"><path d="M7 4.5v15L20 12Z"/></svg></span><span style="position:absolute;left:5%;right:5%;bottom:10%;font-size:clamp(12px,1.4vw,20px);font-weight:600;text-align:center">Смотреть урок</span></button></div><p style="color:var(--muted);margin:18px 0 24px">${escapeHTML(lesson.description)}</p>` : `<div class="video-stage"><span class="video-label">Видео будет добавлено наставником</span></div>`}
       <div class="lesson-forms"><section class="panel panel-inner"><h3>Комментарий</h3>${comments.map(c => `<p>${escapeHTML(c.text)}</p>`).join('')}<form id="comment-form" class="form-grid"><input type="hidden" name="lessonId" value="${lesson.id}"><div class="field full"><textarea name="text" required placeholder="Напиши комментарий"></textarea></div><button class="button button-secondary" type="submit">Отправить</button></form></section>
       <section class="panel panel-inner"><h3>Домашнее задание</h3><p>${escapeHTML(lesson.homework)}</p>${lesson.homeworkTasks ? `<ol style="padding-left:22px;line-height:1.6">${lesson.homeworkTasks.map(task => `<li style="margin-bottom:8px">${escapeHTML(task)}</li>`).join("")}</ol>` : ""}<form id="assignment-form" class="form-grid"><input type="hidden" name="lessonId" value="${lesson.id}"><div class="field full"><textarea name="text" required placeholder="Что ты сделал?"></textarea></div><div class="field full"><input name="file" type="file" aria-label="Прикрепить файл"></div><button class="button button-primary" type="submit">Отправить</button></form></section></div>
       <div class="lesson-bottom"><button class="button button-secondary" data-complete="${lesson.id}" type="button">${done ? '✓ Урок просмотрен' : 'Отметить урок как просмотрено'}</button>${next ? `<button class="button button-primary" type="button" data-lesson="${next.id}">Перейти к следующему уроку</button>` : '<button class="button button-primary" type="button" data-route="learning">К программе</button>'}</div>
