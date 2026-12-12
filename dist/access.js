@@ -39,7 +39,7 @@ async function start() {
     const data = await request('me', null, 'GET');
     if (location.hash === '#admin' && data.user.role !== 'mentor') { showLogin(); return; }
     window.focusUser = data.user; screen.remove(); document.documentElement.classList.remove('access-pending');
-    const script = document.createElement('script'); script.src = './app.js?v=37'; document.body.append(script);
+    const script = document.createElement('script'); script.src = './app.js?v=38'; document.body.append(script);
   } catch { showLogin(); }
 }
 start();
