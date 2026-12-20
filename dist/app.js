@@ -393,7 +393,7 @@ function createDefaultState() {
     moduleStatus: {
       "module-1": "open",
       "module-2": "locked",
-      "module-3": "locked",
+      "module-3": "open",
       "module-4": "locked",
       "module-bonus": "locked"
     },
@@ -422,7 +422,7 @@ function loadState() {
     return {
       ...defaults,
       ...saved,
-      moduleStatus: { ...defaults.moduleStatus, ...(saved.moduleStatus || {}) }
+      moduleStatus: { ...defaults.moduleStatus, ...(saved.moduleStatus || {}), "module-3": defaults.moduleStatus["module-3"] }
     };
   } catch {
     return createDefaultState();
